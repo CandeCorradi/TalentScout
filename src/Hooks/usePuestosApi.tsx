@@ -129,6 +129,26 @@ export default function usePuestosApi() {
     []
   );
 
+  const actualizarPuesto = useCallback(async (id: number, puesto: IPuesto): Promise<boolean> => {
+    setCargando(true);
+    setError(null);
+    try {
+      const respuesta = await apiFetch(`${URL_PUESTOS}/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(puesto),
+      });
+      if (!respuesta.ok) throw new Error("Error al actualizar el puesto");
+      setPuestos((actuales) => actuales.map((item) => item.id === id ? puesto : item));
+      return true;
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Ocurrió un error desconocido");
+      return false;
+    } finally {
+      setCargando(false);
+    }
+  }, []);
+
   // Cargar datos automáticamente al montar el hook
   useEffect(() => {
     obtenerPuestos();
@@ -144,6 +164,7 @@ export default function usePuestosApi() {
     obtenerPuestos,
     obtenerDepartamentos,
     crearPuesto,
+    actualizarPuesto,
     archivarPuesto,
     restaurarPuesto,
     cambiarVistaEliminados,

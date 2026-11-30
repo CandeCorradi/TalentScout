@@ -18,9 +18,10 @@ const ESTADOS: readonly IPostulacion["estado"][] = [
 
 interface PostulacionProps {
   postulacion: IPostulacion;
+  onEditar: () => void;
 }
 
-export default function Postulacion({ postulacion }: PostulacionProps) {
+export default function Postulacion({ postulacion, onEditar }: PostulacionProps) {
   const { actualizarEstado, archivarPostulacion, restaurarPostulacion, verEliminados } = usePostulacionContext();
   const [actualizando, setActualizando] = useState<boolean>(false);
 
@@ -89,6 +90,14 @@ export default function Postulacion({ postulacion }: PostulacionProps) {
           </Button>
         ) : (
           <>
+          <Button
+            variant="contained"
+            size="small"
+            onClick={onEditar}
+            sx={{ backgroundColor: "#ad1457", textTransform: "none", borderRadius: 2, "&:hover": { backgroundColor: "#880e4f" } }}
+          >
+            Editar
+          </Button>
           <Button
           variant="outlined"
           size="small"

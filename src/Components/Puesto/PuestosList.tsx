@@ -7,10 +7,12 @@ import { useState } from "react";
 import { usePuestoContext } from "./PuestoContext";
 import Puesto from "./Puesto";
 import PuestoForm from "./PuestoForm";
+import type IPuesto from "../../Interfaces/IPuesto";
 
 export default function PuestosList() {
   const { puestos, cargando, error, verEliminados, cambiarVistaEliminados } = usePuestoContext();
   const [formularioAbierto, setFormularioAbierto] = useState(false);
+  const [puestoEditar, setPuestoEditar] = useState<IPuesto | null>(null);
 
   return (
     <Box sx={{ p: 3 }}>
@@ -35,12 +37,16 @@ export default function PuestosList() {
         <Grid container spacing={3}>
           {puestos.map((puesto) => (
             <Grid size={{ xs: 12, sm: 6, md: 4 }} key={puesto.id}>
-              <Puesto puesto={puesto} />
+              <Puesto puesto={puesto} onEditar={() => { setPuestoEditar(puesto); setFormularioAbierto(true); }} />
             </Grid>
           ))}
         </Grid>
       )}
-      <PuestoForm open={formularioAbierto} onClose={() => setFormularioAbierto(false)} />
+      <PuestoForm
+        open={formularioAbierto}
+        puesto={puestoEditar}
+        onClose={() => { setFormularioAbierto(false); setPuestoEditar(null); }}
+      />
     </Box>
   );
 }

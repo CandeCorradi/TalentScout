@@ -103,6 +103,26 @@ export default function useDepartamentosApi() {
     []
   );
 
+  const actualizarDepartamento = useCallback(async (id: number, departamento: IDepartamento): Promise<boolean> => {
+    setCargando(true);
+    setError(null);
+    try {
+      const respuesta = await apiFetch(`${URL_BASE}/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(departamento),
+      });
+      if (!respuesta.ok) throw new Error("Error al actualizar el departamento");
+      setDepartamentos((actuales) => actuales.map((item) => item.id === id ? departamento : item));
+      return true;
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Ocurrió un error desconocido");
+      return false;
+    } finally {
+      setCargando(false);
+    }
+  }, []);
+
   useEffect(() => {
     obtenerDepartamentos();
   }, [obtenerDepartamentos]);
@@ -114,6 +134,7 @@ export default function useDepartamentosApi() {
     error,
     obtenerDepartamentos,
     crearDepartamento,
+    actualizarDepartamento,
     archivarDepartamento,
     restaurarDepartamento,
     cambiarVistaEliminados,

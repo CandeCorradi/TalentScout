@@ -8,12 +8,15 @@ import { usePuestoContext } from "../Puesto/PuestoContext";
 import { usePostulacionContext } from "./PostulacionContext";
 import Postulacion from "./Postulacion";
 import NuevaPostulacionForm from "./NuevaPostulacionForm";
+import { useState } from "react";
+import type IPostulacion from "../../Interfaces/IPostulacion";
 
 export default function PostulacionesList() {
   const { postulaciones, cargando, error, verEliminados, cambiarVistaEliminados, setOpenModal } = usePostulacionContext();
   const { candidatos, error: errorCandidatos } = useCandidatoContext();
   const { puestos, error: errorPuestos } = usePuestoContext();
   const errorCatalogos = errorCandidatos ?? errorPuestos;
+  const [postulacionEditar, setPostulacionEditar] = useState<IPostulacion | null>(null);
 
   return (
     <Box sx={{ p: 3 }}>
@@ -52,6 +55,7 @@ export default function PostulacionesList() {
             return (
               <Grid size={{ xs: 12, sm: 6, md: 4 }} key={postulacion.id}>
                 <Postulacion
+                  onEditar={() => setPostulacionEditar(postulacion)}
                   postulacion={{
                     ...postulacion,
                     candidatoNombre: candidato?.nombre ?? postulacion.candidatoNombre,
@@ -65,6 +69,13 @@ export default function PostulacionesList() {
       )}
 
       {!verEliminados && <NuevaPostulacionForm />}
+      {!verEliminados && (
+        <NuevaPostulacionForm
+          open={postulacionEditar !== null}
+          postulacionEditar={postulacionEditar}
+          onClose={() => setPostulacionEditar(null)}
+        />
+      )}
     </Box>
   );
 }

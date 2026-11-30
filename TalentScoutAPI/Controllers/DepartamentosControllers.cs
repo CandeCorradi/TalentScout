@@ -41,6 +41,21 @@ public class DepartamentosController : ControllerBase
         return CreatedAtAction(nameof(GetDepartamentos), new { id = departamento.Id }, departamento);
     }
 
+    [HttpPut("{id}")]
+    public async Task<IActionResult> ActualizarDepartamento(int id, Departamento departamento)
+    {
+        if (id != departamento.Id)
+            return BadRequest();
+
+        var existente = await _context.Departamentos.FirstOrDefaultAsync(item => item.Id == id);
+        if (existente is null)
+            return NotFound();
+
+        existente.Nombre = departamento.Nombre;
+        await _context.SaveChangesAsync();
+        return NoContent();
+    }
+
     [HttpDelete("{id}")]
     public async Task<IActionResult> ArchivarDepartamento(int id)
     {

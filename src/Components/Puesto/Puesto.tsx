@@ -7,7 +7,7 @@ import Swal from "sweetalert2";
 import type IPuesto from "../../Interfaces/IPuesto";
 import { usePuestoContext } from "./PuestoContext";
 
-export default function Puesto({ puesto }: { puesto: IPuesto }) {
+export default function Puesto({ puesto, onEditar }: { puesto: IPuesto; onEditar: () => void }) {
   const { verEliminados, archivarPuesto, restaurarPuesto } = usePuestoContext();
 
   const archivar = async () => {
@@ -53,9 +53,14 @@ export default function Puesto({ puesto }: { puesto: IPuesto }) {
             Restaurar
           </Button>
         ) : (
+          <>
+          <Button variant="contained" size="small" onClick={onEditar} sx={{ backgroundColor: "#ad1457", textTransform: "none", "&:hover": { backgroundColor: "#880e4f" } }}>
+            Editar
+          </Button>
           <Button variant="outlined" size="small" onClick={() => void archivar()} sx={{ borderColor: "#bcaaa4", color: "#5d4037", textTransform: "none" }}>
             Archivar
           </Button>
+          </>
         )}
       </CardActions>
     </Card>

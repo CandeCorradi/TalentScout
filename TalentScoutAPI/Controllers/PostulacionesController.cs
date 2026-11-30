@@ -68,6 +68,24 @@ public class PostulacionesController : ControllerBase
         return NoContent();
     }
 
+    [HttpPut("{id}")]
+    public async Task<IActionResult> ActualizarPostulacion(int id, [FromBody] Postulacion datos)
+    {
+        if (id != datos.Id)
+            return BadRequest();
+
+        var postulacion = await _context.Postulaciones.FirstOrDefaultAsync(item => item.Id == id);
+        if (postulacion is null)
+            return NotFound();
+
+        postulacion.FechaPostulacion = datos.FechaPostulacion;
+        postulacion.Estado = datos.Estado;
+        postulacion.CandidatoId = datos.CandidatoId;
+        postulacion.PuestoId = datos.PuestoId;
+        await _context.SaveChangesAsync();
+        return NoContent();
+    }
+
     [HttpDelete("{id}")]
     public async Task<IActionResult> ArchivarPostulacion(int id)
     {

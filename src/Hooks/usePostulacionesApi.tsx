@@ -94,6 +94,29 @@ export default function usePostulacionesApi() {
     []
   );
 
+  const actualizarPostulacion = useCallback(async (id: number, postulacion: IPostulacion): Promise<boolean> => {
+    setCargando(true);
+    setError(null);
+    try {
+      const respuesta = await apiFetch(`${URL_BASE}/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(postulacion),
+      });
+      if (!respuesta.ok) {
+        const detalle = await respuesta.json().catch(() => null);
+        throw new Error(detalle?.mensaje ?? "Error al actualizar la postulación");
+      }
+      setPostulaciones((actuales) => actuales.map((item) => item.id === id ? postulacion : item));
+      return true;
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Ocurrió un error desconocido");
+      return false;
+    } finally {
+      setCargando(false);
+    }
+  }, []);
+
   const archivarPostulacion = useCallback(async (id: number): Promise<boolean> => {
     setCargando(true);
     setError(null);
@@ -148,6 +171,7 @@ export default function usePostulacionesApi() {
     obtenerPostulaciones,
     crearPostulacion,
     actualizarEstado,
+    actualizarPostulacion,
     archivarPostulacion,
     restaurarPostulacion,
     cambiarVistaEliminados,

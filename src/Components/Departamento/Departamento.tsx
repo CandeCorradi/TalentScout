@@ -7,7 +7,7 @@ import Swal from "sweetalert2";
 import type IDepartamento from "../../Interfaces/IDepartamento";
 import { useDepartamentoContext } from "./DepartamentoContext";
 
-export default function Departamento({ departamento }: { departamento: IDepartamento }) {
+export default function Departamento({ departamento, onEditar }: { departamento: IDepartamento; onEditar: () => void }) {
   const { verEliminados, archivarDepartamento, restaurarDepartamento } = useDepartamentoContext();
 
   const archivar = async () => {
@@ -33,7 +33,10 @@ export default function Departamento({ departamento }: { departamento: IDepartam
         {verEliminados ? (
           <Button variant="contained" onClick={() => void restaurarDepartamento(departamento.id)} sx={{ backgroundColor: "#ad1457", textTransform: "none" }}>Restaurar</Button>
         ) : (
+          <>
+          <Button variant="contained" onClick={onEditar} sx={{ backgroundColor: "#ad1457", textTransform: "none", "&:hover": { backgroundColor: "#880e4f" } }}>Editar</Button>
           <Button variant="outlined" onClick={() => void archivar()} sx={{ borderColor: "#bcaaa4", color: "#5d4037", textTransform: "none" }}>Archivar</Button>
+          </>
         )}
       </CardActions>
     </Card>

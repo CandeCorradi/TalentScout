@@ -7,10 +7,12 @@ import DepartamentoForm from "./DepartamentoForm";
 import { useDepartamentoContext } from "./DepartamentoContext";
 import Departamento from "./Departamento";
 import { useState } from "react";
+import type IDepartamento from "../../Interfaces/IDepartamento";
 
 export default function DepartamentosList() {
   const { departamentos, cargando, error, verEliminados, cambiarVistaEliminados } = useDepartamentoContext();
   const [formularioAbierto, setFormularioAbierto] = useState(false);
+  const [departamentoEditar, setDepartamentoEditar] = useState<IDepartamento | null>(null);
 
   return (
     <Box sx={{ p: 3 }}>
@@ -36,12 +38,16 @@ export default function DepartamentosList() {
         <Grid container spacing={3}>
           {departamentos.map((departamento) => (
             <Grid size={{ xs: 12, sm: 6, md: 4 }} key={departamento.id}>
-              <Departamento departamento={departamento} />
+              <Departamento departamento={departamento} onEditar={() => { setDepartamentoEditar(departamento); setFormularioAbierto(true); }} />
             </Grid>
           ))}
         </Grid>
       )}
-      <DepartamentoForm open={formularioAbierto} onClose={() => setFormularioAbierto(false)} />
+      <DepartamentoForm
+        open={formularioAbierto}
+        departamento={departamentoEditar}
+        onClose={() => { setFormularioAbierto(false); setDepartamentoEditar(null); }}
+      />
     </Box>
   );
 }
