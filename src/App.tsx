@@ -130,8 +130,8 @@ function App() {
           <TextField
             value={busquedaGlobal}
             onChange={(event) => setBusquedaGlobal(event.target.value)}
-            placeholder="Buscar en todo TalentScout"
-            aria-label="Buscar en todo TalentScout"
+            placeholder="Buscar en TalentScout"
+            aria-label="Buscar en TalentScout"
             size="small"
             fullWidth
             sx={{ maxWidth: 500, backgroundColor: "#ffffff", borderRadius: 1 }}
