@@ -11,16 +11,15 @@ import { usePostulacionContext } from "../Postulacion/PostulacionContext";
 import { useEntrevistaContext } from "./EntrevistaContext";
 import Entrevista from "./Entrevista";
 import NuevaEntrevistaForm from "./NuevaEntrevistaForm";
-import BuscadorLista, { normalizarBusqueda } from "../BuscadorLista";
+import { normalizarBusqueda } from "../../utils/busqueda";
 
-export default function EntrevistasList() {
+export default function EntrevistasList({ busqueda }: { busqueda: string }) {
   const { entrevistas, cargando, error, setOpenModal, verEliminados, cambiarVistaEliminados } = useEntrevistaContext();
   const { candidatos, error: errorCandidatos } = useCandidatoContext();
   const { postulaciones, error: errorPostulaciones } = usePostulacionContext();
   const { puestos, error: errorPuestos } = usePuestoContext();
   const errorCatalogos = errorCandidatos ?? errorPostulaciones ?? errorPuestos;
   const [entrevistaEditar, setEntrevistaEditar] = useState<IEntrevista | null>(null);
-  const [busqueda, setBusqueda] = useState("");
   const entrevistasFiltradas = entrevistas.filter((entrevista) => {
     const postulacion = postulaciones.find((item) => item.id === entrevista.postulacionId);
     const candidato = candidatos.find((item) => item.id === postulacion?.candidatoId);
@@ -55,7 +54,6 @@ export default function EntrevistasList() {
 
       {errorCatalogos && <Alert severity="error" sx={{ mb: 2 }}>{errorCatalogos}</Alert>}
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-      {entrevistas.length > 0 && <BuscadorLista valor={busqueda} onChange={setBusqueda} placeholder="Buscar por candidato, puesto o entrevistador" />}
       {cargando && <Typography sx={{ color: "#8d6e63", mb: 2 }}>Cargando entrevistas...</Typography>}
 
       {entrevistas.length === 0 ? (

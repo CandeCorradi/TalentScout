@@ -8,15 +8,13 @@ import { usePuestoContext } from "../Puesto/PuestoContext";
 import { usePostulacionContext } from "./PostulacionContext";
 import Postulacion from "./Postulacion";
 import NuevaPostulacionForm from "./NuevaPostulacionForm";
-import { useState } from "react";
-import BuscadorLista, { normalizarBusqueda } from "../BuscadorLista";
+import { normalizarBusqueda } from "../../utils/busqueda";
 
-export default function PostulacionesList() {
+export default function PostulacionesList({ busqueda }: { busqueda: string }) {
   const { postulaciones, cargando, error, verEliminados, cambiarVistaEliminados, setOpenModal } = usePostulacionContext();
   const { candidatos, error: errorCandidatos } = useCandidatoContext();
   const { puestos, error: errorPuestos } = usePuestoContext();
   const errorCatalogos = errorCandidatos ?? errorPuestos;
-  const [busqueda, setBusqueda] = useState("");
   const postulacionesFiltradas = postulaciones.filter((postulacion) => {
     const candidato = candidatos.find((item) => item.id === postulacion.candidatoId);
     const puesto = puestos.find((item) => item.id === postulacion.puestoId);
@@ -43,8 +41,6 @@ export default function PostulacionesList() {
 
       {errorCatalogos && <Alert severity="error" sx={{ mb: 2 }}>{errorCatalogos}</Alert>}
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-      {postulaciones.length > 0 && <BuscadorLista valor={busqueda} onChange={setBusqueda} placeholder="Buscar por candidato, puesto, fecha o estado" />}
-
       {cargando && postulaciones.length === 0 ? (
         <Box sx={{ textAlign: "center", py: 4 }}>
           <Typography sx={{ color: "#8d6e63" }}>Cargando postulaciones...</Typography>

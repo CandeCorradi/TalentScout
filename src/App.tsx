@@ -7,6 +7,7 @@ import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import Container from "@mui/material/Container";
 import Paper from "@mui/material/Paper";
+import TextField from "@mui/material/TextField";
 import { API_BASE_URL, apiFetch } from "./api";
 import { firebaseAuth } from "./firebase";
 import GoogleLogin from "./Components/Auth/GoogleLogin";
@@ -38,6 +39,7 @@ function App() {
   const [comprobandoSesion, setComprobandoSesion] = useState(true);
   const [errorAcceso, setErrorAcceso] = useState<string | null>(null);
   const [modoOscuro, setModoOscuro] = useState(() => localStorage.getItem("talentscout-theme") === "dark");
+  const [busquedaGlobal, setBusquedaGlobal] = useState("");
 
   useEffect(() => {
     localStorage.setItem("talentscout-theme", modoOscuro ? "dark" : "light");
@@ -115,7 +117,7 @@ function App() {
           <Button onClick={() => void cerrarSesion()} variant="outlined" sx={{ color: "#ad1457", borderColor: "#ad1457", textTransform: "none" }}>Cerrar sesión</Button>
         </Box>
         {/* Título Principal de la App */}
-        <Box sx={{ mb: 4, textAlign: "center" }}>
+        <Box sx={{ mb: 2, textAlign: "center" }}>
           <Typography variant="h3" sx={{ fontWeight: 700, color: "#4e342e" }}>
             TalentScout 🎯
           </Typography>
@@ -124,33 +126,45 @@ function App() {
           </Typography>
         </Box>
 
+        <Box sx={{ display: "flex", justifyContent: "center", mb: 4, px: 2 }}>
+          <TextField
+            value={busquedaGlobal}
+            onChange={(event) => setBusquedaGlobal(event.target.value)}
+            placeholder="Buscar en todo TalentScout"
+            aria-label="Buscar en todo TalentScout"
+            size="small"
+            fullWidth
+            sx={{ maxWidth: 500, backgroundColor: "#ffffff", borderRadius: 1 }}
+          />
+        </Box>
+
         {/* Sección de Candidatos */}
         <Paper elevation={0} sx={{ p: 2, mb: 4, borderRadius: 4, backgroundColor: "#ffffff", border: "1px solid #efebe9" }}>
-          <CandidatosList />
+          <CandidatosList busqueda={busquedaGlobal} />
         </Paper>
 
         {/* Sección de Departamentos */}
         <Paper elevation={0} sx={{ p: 2, mb: 4, borderRadius: 4, backgroundColor: "#ffffff", border: "1px solid #efebe9" }}>
           <DepartamentoProvider>
-            <DepartamentosList />
+            <DepartamentosList busqueda={busquedaGlobal} />
           </DepartamentoProvider>
         </Paper>
 
         {/* Sección de Puestos */}
         <Paper elevation={0} sx={{ p: 2, mb: 4, borderRadius: 4, backgroundColor: "#ffffff", border: "1px solid #efebe9" }}>
-          <PuestosList />
+          <PuestosList busqueda={busquedaGlobal} />
         </Paper>
 
         <PostulacionProvider>
           {/* Sección de Postulaciones */}
           <Paper elevation={0} sx={{ p: 2, mb: 4, borderRadius: 4, backgroundColor: "#ffffff", border: "1px solid #efebe9" }}>
-            <PostulacionesList />
+            <PostulacionesList busqueda={busquedaGlobal} />
           </Paper>
 
           {/* Sección de Entrevistas */}
           <Paper elevation={0} sx={{ p: 2, borderRadius: 4, backgroundColor: "#ffffff", border: "1px solid #efebe9" }}>
             <EntrevistaProvider>
-              <EntrevistasList />
+              <EntrevistasList busqueda={busquedaGlobal} />
             </EntrevistaProvider>
           </Paper>
         </PostulacionProvider>

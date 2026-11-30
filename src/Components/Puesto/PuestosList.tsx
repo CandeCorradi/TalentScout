@@ -8,13 +8,12 @@ import { usePuestoContext } from "./PuestoContext";
 import Puesto from "./Puesto";
 import PuestoForm from "./PuestoForm";
 import type IPuesto from "../../Interfaces/IPuesto";
-import BuscadorLista, { normalizarBusqueda } from "../BuscadorLista";
+import { normalizarBusqueda } from "../../utils/busqueda";
 
-export default function PuestosList() {
+export default function PuestosList({ busqueda }: { busqueda: string }) {
   const { puestos, departamentos, cargando, error, verEliminados, cambiarVistaEliminados } = usePuestoContext();
   const [formularioAbierto, setFormularioAbierto] = useState(false);
   const [puestoEditar, setPuestoEditar] = useState<IPuesto | null>(null);
-  const [busqueda, setBusqueda] = useState("");
   const puestosFiltrados = puestos.filter((puesto) => {
     const departamentoNombre = departamentos.find((item) => item.id === puesto.departamentoId)?.nombre ?? puesto.departamentoNombre ?? "";
     return normalizarBusqueda(`${puesto.titulo} ${puesto.descripcion ?? ""} ${puesto.estado} ${departamentoNombre} ${puesto.id}`).includes(normalizarBusqueda(busqueda));
@@ -35,7 +34,6 @@ export default function PuestosList() {
       </Box>
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
       {cargando && <Typography sx={{ color: "#8d6e63", mb: 2 }}>Cargando puestos...</Typography>}
-      {puestos.length > 0 && <BuscadorLista valor={busqueda} onChange={setBusqueda} placeholder="Buscar por puesto, descripción o departamento" />}
       {puestos.length === 0 ? (
         <Box sx={{ textAlign: "center", py: 5, backgroundColor: "#fff8f6", borderRadius: 3, border: "1px dashed #d7ccc8" }}>
           <Typography sx={{ color: "#8d6e63" }}>{verEliminados ? "No hay puestos archivados." : "No hay puestos cargados en el sistema."}</Typography>

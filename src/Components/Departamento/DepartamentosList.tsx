@@ -8,13 +8,12 @@ import { useDepartamentoContext } from "./DepartamentoContext";
 import Departamento from "./Departamento";
 import { useState } from "react";
 import type IDepartamento from "../../Interfaces/IDepartamento";
-import BuscadorLista, { normalizarBusqueda } from "../BuscadorLista";
+import { normalizarBusqueda } from "../../utils/busqueda";
 
-export default function DepartamentosList() {
+export default function DepartamentosList({ busqueda }: { busqueda: string }) {
   const { departamentos, cargando, error, verEliminados, cambiarVistaEliminados } = useDepartamentoContext();
   const [formularioAbierto, setFormularioAbierto] = useState(false);
   const [departamentoEditar, setDepartamentoEditar] = useState<IDepartamento | null>(null);
-  const [busqueda, setBusqueda] = useState("");
   const termino = normalizarBusqueda(busqueda);
   const departamentosFiltrados = departamentos.filter((departamento) =>
     normalizarBusqueda(`${departamento.nombre} ${departamento.id}`).includes(termino)
@@ -36,7 +35,6 @@ export default function DepartamentosList() {
       </Box>
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
       {cargando && <Typography sx={{ color: "#8d6e63", mb: 2 }}>Cargando departamentos...</Typography>}
-      {departamentos.length > 0 && <BuscadorLista valor={busqueda} onChange={setBusqueda} placeholder="Buscar departamento por nombre" />}
       {departamentos.length === 0 ? (
         <Box sx={{ textAlign: "center", py: 5, backgroundColor: "#fff8f6", borderRadius: 3, border: "1px dashed #d7ccc8" }}>
           <Typography sx={{ color: "#8d6e63" }}>{verEliminados ? "No hay departamentos archivados." : "No hay departamentos cargados en el sistema todavía."}</Typography>

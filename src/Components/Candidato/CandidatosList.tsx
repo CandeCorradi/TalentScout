@@ -6,10 +6,9 @@ import Button from "@mui/material/Button";
 import { useCandidatoContext } from "./CandidatoContext";
 import Candidato from "./Candidato";
 import CandidatoForm from "./CandidatoForm";
-import { useState } from "react";
-import BuscadorLista, { normalizarBusqueda } from "../BuscadorLista";
+import { normalizarBusqueda } from "../../utils/busqueda";
 
-export default function CandidatosList() {
+export default function CandidatosList({ busqueda }: { busqueda: string }) {
   const {
     candidatos,
     cargando,
@@ -25,7 +24,6 @@ export default function CandidatosList() {
     setOpenModal(true);
   };
 
-  const [busqueda, setBusqueda] = useState("");
   const termino = normalizarBusqueda(busqueda);
   const candidatosFiltrados = candidatos.filter((candidato) =>
     normalizarBusqueda(`${candidato.nombre} ${candidato.email} ${candidato.telefono ?? ""} ${candidato.id}`).includes(termino)
@@ -51,8 +49,6 @@ export default function CandidatosList() {
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
       {cargando && <Typography sx={{ color: "#8d6e63", mb: 2 }}>Cargando candidatos...</Typography>}
-      {candidatos.length > 0 && <BuscadorLista valor={busqueda} onChange={setBusqueda} placeholder="Buscar por nombre, email o teléfono" />}
-
       {candidatos.length === 0 ? (
         <Box sx={{ textAlign: "center", py: 5, backgroundColor: "#fff8f6", borderRadius: 3, border: "1px dashed #d7ccc8" }}>
           <Typography sx={{ color: "#8d6e63" }}>
