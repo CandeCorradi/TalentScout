@@ -112,7 +112,10 @@ export default function useDepartamentosApi() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(departamento),
       });
-      if (!respuesta.ok) throw new Error("Error al actualizar el departamento");
+      if (!respuesta.ok) {
+        const detalle = await respuesta.json().catch(() => null);
+        throw new Error(detalle?.mensaje ?? `No se pudo actualizar el departamento (HTTP ${respuesta.status}). La API debe tener publicado el endpoint de edición.`);
+      }
       setDepartamentos((actuales) => actuales.map((item) => item.id === id ? departamento : item));
       return true;
     } catch (err: unknown) {

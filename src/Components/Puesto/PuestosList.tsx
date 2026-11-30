@@ -10,7 +10,7 @@ import PuestoForm from "./PuestoForm";
 import type IPuesto from "../../Interfaces/IPuesto";
 
 export default function PuestosList() {
-  const { puestos, cargando, error, verEliminados, cambiarVistaEliminados } = usePuestoContext();
+  const { puestos, departamentos, cargando, error, verEliminados, cambiarVistaEliminados } = usePuestoContext();
   const [formularioAbierto, setFormularioAbierto] = useState(false);
   const [puestoEditar, setPuestoEditar] = useState<IPuesto | null>(null);
 
@@ -37,7 +37,13 @@ export default function PuestosList() {
         <Grid container spacing={3}>
           {puestos.map((puesto) => (
             <Grid size={{ xs: 12, sm: 6, md: 4 }} key={puesto.id}>
-              <Puesto puesto={puesto} onEditar={() => { setPuestoEditar(puesto); setFormularioAbierto(true); }} />
+              <Puesto
+                puesto={{
+                  ...puesto,
+                  departamentoNombre: departamentos.find((item) => item.id === puesto.departamentoId)?.nombre ?? puesto.departamentoNombre,
+                }}
+                onEditar={() => { setPuestoEditar(puesto); setFormularioAbierto(true); }}
+              />
             </Grid>
           ))}
         </Grid>
