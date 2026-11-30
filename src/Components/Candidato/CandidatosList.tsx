@@ -6,6 +6,8 @@ import Button from "@mui/material/Button";
 import { useCandidatoContext } from "./CandidatoContext";
 import Candidato from "./Candidato";
 import CandidatoForm from "./CandidatoForm";
+import { useState } from "react";
+import BuscadorLista, { normalizarBusqueda } from "../BuscadorLista";
 
 export default function CandidatosList() {
   const {
@@ -22,6 +24,12 @@ export default function CandidatosList() {
     setCandidatoSeleccionado(null);
     setOpenModal(true);
   };
+
+  const [busqueda, setBusqueda] = useState("");
+  const termino = normalizarBusqueda(busqueda);
+  const candidatosFiltrados = candidatos.filter((candidato) =>
+    normalizarBusqueda(`${candidato.nombre} ${candidato.email} ${candidato.telefono ?? ""} ${candidato.id}`).includes(termino)
+  );
 
   return (
     <Box sx={{ p: 3 }}>
@@ -43,6 +51,7 @@ export default function CandidatosList() {
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
       {cargando && <Typography sx={{ color: "#8d6e63", mb: 2 }}>Cargando candidatos...</Typography>}
+      {candidatos.length > 0 && <BuscadorLista valor={busqueda} onChange={setBusqueda} placeholder="Buscar por nombre, email o teléfono" />}
 
       {candidatos.length === 0 ? (
         <Box sx={{ textAlign: "center", py: 5, backgroundColor: "#fff8f6", borderRadius: 3, border: "1px dashed #d7ccc8" }}>
@@ -50,9 +59,11 @@ export default function CandidatosList() {
             {verEliminados ? "No hay candidatos archivados." : "No hay candidatos cargados en el sistema todavía."}
           </Typography>
         </Box>
+      ) : candidatosFiltrados.length === 0 ? (
+        <Box sx={{ textAlign: "center", py: 4, color: "#8d6e63" }}>No se encontraron candidatos que coincidan con la búsqueda.</Box>
       ) : (
         <Grid container spacing={3}>
-          {candidatos.map((candidato) => (
+          {candidatosFiltrados.map((candidato) => (
             <Grid size={{ xs: 12, sm: 6, md: 4 }} key={candidato.id}>
               <Candidato candidato={candidato} />
             </Grid>

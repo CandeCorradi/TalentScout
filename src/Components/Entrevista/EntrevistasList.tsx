@@ -11,6 +11,7 @@ import { usePostulacionContext } from "../Postulacion/PostulacionContext";
 import { useEntrevistaContext } from "./EntrevistaContext";
 import Entrevista from "./Entrevista";
 import NuevaEntrevistaForm from "./NuevaEntrevistaForm";
+import BuscadorLista, { normalizarBusqueda } from "../BuscadorLista";
 
 export default function EntrevistasList() {
   const { entrevistas, cargando, error, setOpenModal, verEliminados, cambiarVistaEliminados } = useEntrevistaContext();
@@ -19,6 +20,13 @@ export default function EntrevistasList() {
   const { puestos, error: errorPuestos } = usePuestoContext();
   const errorCatalogos = errorCandidatos ?? errorPostulaciones ?? errorPuestos;
   const [entrevistaEditar, setEntrevistaEditar] = useState<IEntrevista | null>(null);
+  const [busqueda, setBusqueda] = useState("");
+  const entrevistasFiltradas = entrevistas.filter((entrevista) => {
+    const postulacion = postulaciones.find((item) => item.id === entrevista.postulacionId);
+    const candidato = candidatos.find((item) => item.id === postulacion?.candidatoId);
+    const puesto = puestos.find((item) => item.id === postulacion?.puestoId);
+    return normalizarBusqueda(`${entrevista.id} ${entrevista.fechaHora} ${entrevista.modalidad} ${entrevista.entrevistador} ${entrevista.notas ?? ""} ${candidato?.nombre ?? entrevista.candidatoNombre ?? ""} ${puesto?.titulo ?? entrevista.puestoTitulo ?? ""}`).includes(normalizarBusqueda(busqueda));
+  });
 
   return (
     <Box sx={{ p: 3 }}>
@@ -47,6 +55,7 @@ export default function EntrevistasList() {
 
       {errorCatalogos && <Alert severity="error" sx={{ mb: 2 }}>{errorCatalogos}</Alert>}
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+      {entrevistas.length > 0 && <BuscadorLista valor={busqueda} onChange={setBusqueda} placeholder="Buscar por candidato, puesto o entrevistador" />}
       {cargando && <Typography sx={{ color: "#8d6e63", mb: 2 }}>Cargando entrevistas...</Typography>}
 
       {entrevistas.length === 0 ? (
@@ -55,9 +64,11 @@ export default function EntrevistasList() {
             {verEliminados ? "No hay entrevistas archivadas." : "No hay entrevistas programadas en el sistema."}
           </Typography>
         </Box>
+      ) : entrevistasFiltradas.length === 0 ? (
+        <Box sx={{ textAlign: "center", py: 4, color: "#8d6e63" }}>No se encontraron entrevistas que coincidan con la búsqueda.</Box>
       ) : (
         <Grid container spacing={3}>
-          {entrevistas.map((entrevista) => {
+          {entrevistasFiltradas.map((entrevista) => {
             const postulacion = postulaciones.find((item) => item.id === entrevista.postulacionId);
             const candidato = candidatos.find((item) => item.id === postulacion?.candidatoId);
             const puesto = puestos.find((item) => item.id === postulacion?.puestoId);

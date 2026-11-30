@@ -8,12 +8,20 @@ import { usePuestoContext } from "../Puesto/PuestoContext";
 import { usePostulacionContext } from "./PostulacionContext";
 import Postulacion from "./Postulacion";
 import NuevaPostulacionForm from "./NuevaPostulacionForm";
+import { useState } from "react";
+import BuscadorLista, { normalizarBusqueda } from "../BuscadorLista";
 
 export default function PostulacionesList() {
   const { postulaciones, cargando, error, verEliminados, cambiarVistaEliminados, setOpenModal } = usePostulacionContext();
   const { candidatos, error: errorCandidatos } = useCandidatoContext();
   const { puestos, error: errorPuestos } = usePuestoContext();
   const errorCatalogos = errorCandidatos ?? errorPuestos;
+  const [busqueda, setBusqueda] = useState("");
+  const postulacionesFiltradas = postulaciones.filter((postulacion) => {
+    const candidato = candidatos.find((item) => item.id === postulacion.candidatoId);
+    const puesto = puestos.find((item) => item.id === postulacion.puestoId);
+    return normalizarBusqueda(`${postulacion.id} ${postulacion.estado} ${postulacion.fechaPostulacion} ${candidato?.nombre ?? postulacion.candidatoNombre ?? ""} ${puesto?.titulo ?? postulacion.puestoTitulo ?? ""}`).includes(normalizarBusqueda(busqueda));
+  });
 
   return (
     <Box sx={{ p: 3 }}>
@@ -35,6 +43,7 @@ export default function PostulacionesList() {
 
       {errorCatalogos && <Alert severity="error" sx={{ mb: 2 }}>{errorCatalogos}</Alert>}
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+      {postulaciones.length > 0 && <BuscadorLista valor={busqueda} onChange={setBusqueda} placeholder="Buscar por candidato, puesto, fecha o estado" />}
 
       {cargando && postulaciones.length === 0 ? (
         <Box sx={{ textAlign: "center", py: 4 }}>
@@ -44,9 +53,11 @@ export default function PostulacionesList() {
         <Box sx={{ textAlign: "center", py: 5, backgroundColor: "#fff8f6", borderRadius: 3, border: "1px dashed #d7ccc8" }}>
           <Typography sx={{ color: "#8d6e63" }}>{verEliminados ? "No hay postulaciones archivadas." : "No hay postulaciones registradas."}</Typography>
         </Box>
+      ) : postulacionesFiltradas.length === 0 ? (
+        <Box sx={{ textAlign: "center", py: 4, color: "#8d6e63" }}>No se encontraron postulaciones que coincidan con la búsqueda.</Box>
       ) : (
         <Grid container spacing={3}>
-          {postulaciones.map((postulacion) => {
+          {postulacionesFiltradas.map((postulacion) => {
             const candidato = candidatos.find((item) => item.id === postulacion.candidatoId);
             const puesto = puestos.find((item) => item.id === postulacion.puestoId);
             return (

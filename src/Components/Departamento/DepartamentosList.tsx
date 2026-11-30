@@ -8,11 +8,17 @@ import { useDepartamentoContext } from "./DepartamentoContext";
 import Departamento from "./Departamento";
 import { useState } from "react";
 import type IDepartamento from "../../Interfaces/IDepartamento";
+import BuscadorLista, { normalizarBusqueda } from "../BuscadorLista";
 
 export default function DepartamentosList() {
   const { departamentos, cargando, error, verEliminados, cambiarVistaEliminados } = useDepartamentoContext();
   const [formularioAbierto, setFormularioAbierto] = useState(false);
   const [departamentoEditar, setDepartamentoEditar] = useState<IDepartamento | null>(null);
+  const [busqueda, setBusqueda] = useState("");
+  const termino = normalizarBusqueda(busqueda);
+  const departamentosFiltrados = departamentos.filter((departamento) =>
+    normalizarBusqueda(`${departamento.nombre} ${departamento.id}`).includes(termino)
+  );
 
   return (
     <Box sx={{ p: 3 }}>
@@ -30,13 +36,16 @@ export default function DepartamentosList() {
       </Box>
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
       {cargando && <Typography sx={{ color: "#8d6e63", mb: 2 }}>Cargando departamentos...</Typography>}
+      {departamentos.length > 0 && <BuscadorLista valor={busqueda} onChange={setBusqueda} placeholder="Buscar departamento por nombre" />}
       {departamentos.length === 0 ? (
         <Box sx={{ textAlign: "center", py: 5, backgroundColor: "#fff8f6", borderRadius: 3, border: "1px dashed #d7ccc8" }}>
           <Typography sx={{ color: "#8d6e63" }}>{verEliminados ? "No hay departamentos archivados." : "No hay departamentos cargados en el sistema todavía."}</Typography>
         </Box>
+      ) : departamentosFiltrados.length === 0 ? (
+        <Box sx={{ textAlign: "center", py: 4, color: "#8d6e63" }}>No se encontraron departamentos que coincidan con la búsqueda.</Box>
       ) : (
         <Grid container spacing={3}>
-          {departamentos.map((departamento) => (
+          {departamentosFiltrados.map((departamento) => (
             <Grid size={{ xs: 12, sm: 6, md: 4 }} key={departamento.id}>
               <Departamento departamento={departamento} onEditar={() => { setDepartamentoEditar(departamento); setFormularioAbierto(true); }} />
             </Grid>
