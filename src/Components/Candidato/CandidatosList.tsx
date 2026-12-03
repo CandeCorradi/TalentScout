@@ -40,7 +40,7 @@ export default function CandidatosList({ busqueda }: { busqueda: string }) {
             {verEliminados ? "Ver activos" : "Ver archivados"}
           </Button>
           {!verEliminados && (
-            <Button variant="contained" onClick={abrirNuevo} sx={{ backgroundColor: "#ad1457", textTransform: "none", "&:hover": { backgroundColor: "#880e4f" } }}>
+            <Button variant="contained" onClick={abrirNuevo} sx={{ backgroundColor: "#0d00c2", textTransform: "none", "&:hover": { backgroundColor: "#880e4f" } }}>
               + Nuevo Candidato
             </Button>
           )}
